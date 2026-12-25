@@ -6,7 +6,7 @@
     {
       "prompt": "The top player is sitting on the opponent's torso with both knees controlling either side of the body. What is the position?",
       "answers": ["mount", "tate-shiho-gatame", "tate shiho gatame"],
-      "negative_answers": ["knee on belly", "side control", "closed guard"]
+      "negative_answers": ["back mount", "rear mount", "knee on belly", "side control", "closed guard"]
     },
     {
       "prompt": "The top player is beside the opponent chest-to-chest after passing guard, controlling the torso from the side rather than sitting on top. What is the position?",

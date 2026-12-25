@@ -190,7 +190,7 @@ export default function Home() {
             <span className="mat-line vertical" />
           </div>
           <div className="terminal-strip">
-            <span>score: substring + negative answer guardrails</span>
+            <span>score: name match + negative answer guardrails</span>
             <span>temperature: 0</span>
           </div>
         </div>

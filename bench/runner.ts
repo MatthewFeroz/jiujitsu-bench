@@ -25,20 +25,33 @@ function hash(input: unknown) {
   return createHash("sha1").update(JSON.stringify(input)).digest("hex").slice(0, 12);
 }
 
+function normalize(input: string) {
+  return input
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+}
+
 function isCorrect(input: {
   answers: string[];
   negativeAnswers?: string[];
   text: string;
 }) {
-  const lower = input.text.toLowerCase();
-  if (
-    input.negativeAnswers?.some((answer) =>
-      lower.includes(answer.toLowerCase())
-    )
-  ) {
-    return false;
-  }
-  return input.answers.some((answer) => lower.includes(answer.toLowerCase()));
+  const accepted = new Set(input.answers.map(normalize));
+  const longestFirst = [
+    ...accepted,
+    ...(input.negativeAnswers ?? []).map(normalize)
+  ].sort((a, b) => b.length - a.length);
+  const mention = new RegExp(
+    `\\b((?:not|isn t|unlike|rather than|instead of) (?:(?:a|an|the) )?)?(${longestFirst.join("|")})`,
+    "g"
+  );
+  const named = Array.from(normalize(input.text).matchAll(mention))
+    .filter(([, negation]) => !negation)
+    .map(([, , phrase]) => phrase);
+  return named.length > 0 && named.every((phrase) => accepted.has(phrase));
 }
 
 async function readJson<T>(path: string): Promise<T> {
@@ -276,7 +289,15 @@ export async function runBenchmark(config: RunnerConfig) {
       if (config.useCache) {
         const cached = await readCache(cacheFile);
         if (cached) {
-          results.push({ ...cached, reused: true });
+          results.push({
+            ...cached,
+            correct: isCorrect({
+              answers: job.test.answers,
+              negativeAnswers: job.test.negative_answers,
+              text: cached.text ?? ""
+            }),
+            reused: true
+          });
           console.log(
             `[${workerId}] reused ${job.model.name} test ${job.testIndex + 1}.${job.runNumber}`
           );

@@ -39,9 +39,11 @@ The first benchmark is intentionally one-to-one with SkateBench:
 {
   "prompt": "The top player is sitting on the opponent's torso with both knees controlling either side of the body. What is the position?",
   "answers": ["mount", "tate-shiho-gatame", "tate shiho gatame"],
-  "negative_answers": ["knee on belly", "side control", "closed guard"]
+  "negative_answers": ["back mount", "rear mount", "knee on belly", "side control", "closed guard"]
 }
 ```
+
+A reply is correct when it names an accepted answer and no negative answer. Matching ignores case, accents, and punctuation, uses the longest listed name ("back mount" is not "mount"), and skips names the reply directly rules out ("not mount").
 
 The model gets a body-configuration situation and should answer with the most specific common positional term. The active v1 suite mirrors SkateBench v1 scale with 7 foundational positions: mount, side control, knee on belly, back control, closed guard, half guard, and ashi garami. It intentionally excludes submissions for now.
 
